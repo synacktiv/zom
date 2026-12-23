@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 1.1.0
+
 ### Added
 
 - Display the number of available extensions and releases, and the date of the last synchronization (last attempt and last success) on the web interface.
-- Configure maximum parallel downloads for extensions & releases
+- Configure maximum parallel downloads for extensions and releases using newly-added `max_parallel_releases_downloads` & `max_parallel_extensions_downloads` `[sync]` configuration fields
 
 ## 1.0.0
 

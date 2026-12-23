@@ -4,7 +4,7 @@ authors = [
     "Corentin Liaud <corentin.liaud@synacktiv.com>",
     "Thomas Halipré <thomas.halipre@synacktiv.com>"
 ]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 description = "Zed offline mirror."
 readme = "README.md"
