@@ -6,6 +6,12 @@ directory = "dist"
 # Options for the `sync` command.
 [sync]
 
+# Maximum releases downloads in parallel
+max_parallel_releases_downloads = 2
+
+# Maximum extensions downloads in parallel
+max_parallel_extensions_downloads = 1
+
 # Minimum extension schema version.
 min_schema_version = 0
 

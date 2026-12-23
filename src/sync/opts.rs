@@ -1,4 +1,7 @@
-use std::path::PathBuf;
+use std::{
+    num::{NonZero, NonZeroUsize},
+    path::PathBuf,
+};
 
 use clap::{Parser, ValueHint};
 use serde::Deserialize;
@@ -11,6 +14,14 @@ pub struct SyncOpts {
     #[serde(skip)] // handled in top level configuration
     #[arg(short = 'd', long, env = "ZOM_MIRROR_DIRECTORY", value_hint = ValueHint::FilePath, default_value = "dist")]
     pub mirror_directory: PathBuf,
+
+    /// Maximum releases download in parallel
+    #[arg(long, default_value_t = NonZero::new(1).expect("default must be non-zero"))]
+    pub max_parallel_releases_downloads: NonZeroUsize,
+
+    /// Maximum extensions download in parallel
+    #[arg(long, default_value_t = NonZero::new(5).expect("default must be non-zero"))]
+    pub max_parallel_extensions_downloads: NonZeroUsize,
 
     // TODO: document why would someone change this
     /// Minimum extension schema version.
