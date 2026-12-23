@@ -98,7 +98,7 @@ async fn fetch_single_extension(
     let req = http_client
         .get(format!(
             "{}/extensions/{}/download",
-            &opts.upstream_url, manifest.id
+            opts.upstream_url, manifest.id
         ))
         .query(&[
             ("min_schema_version", &opts.min_schema_version.to_string()),

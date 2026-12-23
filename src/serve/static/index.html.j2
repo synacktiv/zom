@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>ZOM (Zed Offline Mirror)</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="stylesheet" type="text/css" href="style.css" />
+        <style>
+            /* Pico aligns table cells on the left; center them in the stats
+               table. Higher selector specificity than Pico's `td, th`, and
+               declared after it. */
+            table.zom-stats td,
+            table.zom-stats th {
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="container">
+            <h1>ZOM (Zed Offline Mirror)</h1>
+            <p>
+                <em>ZOM</em> is a mirror for
+                <a href="https://zed.dev">zed.dev</a> developped by
+                <a href="https://www.synacktiv.com">Synacktiv</a>.
+            </p>
+
+            <h2>Statistics</h2>
+            <table class="zom-stats">
+                <thead>
+                    <tr>
+                        <th>Extensions available</th>
+                        <th>Releases available</th>
+                        <th>Last sync</th>
+                        <th>Last successful sync</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ nb_extensions }}</td>
+                        <td>{{ nb_releases }}</td>
+                        <td>{{ last_sync }}</td>
+                        <td>{{ last_success }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Installation</h2>
+            <p>
+                To install zed use
+                <a href="{{ base_url }}/install.sh" download
+                    >install.sh</a
+                >
+                or the command below
+            </p>
+            <pre>curl {{ base_url }}/install.sh | sh</pre>
+            <h2>Configure</h2>
+            <p>
+                To configure zed to use this server as the releases and
+                extensions server, add this in <em>settings.json</em>
+            </p>
+            <pre>"server_url": "{{ base_url }}",</pre>
+        </main>
+    </body>
+</html>

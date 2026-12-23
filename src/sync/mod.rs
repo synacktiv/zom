@@ -5,10 +5,12 @@ mod release;
 mod static_files;
 
 use anyhow::Result;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use opts::SyncOpts;
 
 use crate::mirror::MirrorDirectory;
+use crate::model::MirrorMetadata;
 use crate::sync::changelog::{SyncChangelogOptions, sync_changelogs};
 use crate::sync::extensions::{SyncExtensionsOptions, sync_extensions};
 use crate::sync::release::{SyncReleaseOptions, sync_release};
@@ -21,6 +23,22 @@ pub async fn zom_sync(opts: SyncOpts) -> Result<()> {
     let dir = MirrorDirectory::new(&opts.mirror_directory);
     dir.create_dir()?;
     dir.check_valid()?;
+
+    let last_sync = now_secs()?;
+    let previous_last_success = dir
+        .read_metadata()
+        .await
+        .map_or(0, |metadata| metadata.last_success);
+
+    if let Err(e) = dir
+        .write_metadata(&MirrorMetadata {
+            last_sync,
+            last_success: previous_last_success,
+        })
+        .await
+    {
+        log::warn!("could not record sync start in metadata: {e}");
+    }
 
     sync_release(
         opts.assets,
@@ -53,5 +71,23 @@ pub async fn zom_sync(opts: SyncOpts) -> Result<()> {
     })
     .await?;
 
+    // Sync completed: record the success (best-effort).
+    if let Err(e) = dir
+        .write_metadata(&MirrorMetadata {
+            last_sync,
+            last_success: now_secs()?,
+        })
+        .await
+    {
+        log::warn!("could not record sync success in metadata: {e}");
+    }
+
     Ok(())
+}
+
+fn now_secs() -> Result<u64> {
+    Ok(SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|e| anyhow::anyhow!("system clock is before unix epoch: {e}"))?
+        .as_secs())
 }
