@@ -20,6 +20,8 @@ pub enum ApiError {
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Serde(#[from] serde_json::Error),
+    #[error("template error: {0}")]
+    Template(#[from] minijinja::Error),
     #[error("invalid query {msg}: {source}")]
     InvalidQuery {
         msg: String,
@@ -49,6 +51,7 @@ impl IntoResponse for ApiError {
         let response_status = match self {
             Self::Io(_)
             | Self::Serde(_)
+            | Self::Template(_)
             | Self::NoExtensionVersion(_)
             | Self::NoReleaseVersion(_)
             | Self::NoChangelog(_)

@@ -61,8 +61,7 @@ fn trace_layer() -> TraceLayer<
                 request
                     .uri()
                     .path_and_query()
-                    .map(PathAndQuery::as_str)
-                    .unwrap_or_default(),
+                    .map_or_default(PathAndQuery::as_str),
                 request.version(),
                 request
                     .headers()
@@ -95,9 +94,14 @@ pub async fn zom_serve(opts: ServeOpts) -> Result<()> {
     log::info!("Starting server on http://{} ...", opts.listen_addr);
     log::info!("Version: {}", env!("CARGO_PKG_VERSION"));
 
+    let mut index_template = minijinja::Environment::new();
+    index_template.set_auto_escape_callback(|_| minijinja::AutoEscape::None);
+    index_template.add_template("index.html", include_str!("static/index.html.j2"))?;
+
     let app_state = AppState {
         base_url: opts.base_url,
         dir: MirrorDirectory::new(opts.mirror_directory),
+        index_template,
     };
 
     let releases_router = Router::new()

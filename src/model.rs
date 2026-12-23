@@ -5,6 +5,16 @@ use std::str;
 use fuzzy_matcher::FuzzyMatcher;
 use serde::{Deserialize, Serialize};
 
+/// Mirror metadata written by a sync, used by the web interface to report dates
+/// of last synchronisations.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MirrorMetadata {
+    /// Unix timestamp of last sync started.
+    pub last_sync: u64,
+    /// Unix timestamp of last successfull sync.
+    pub last_success: u64,
+}
+
 /// ```json
 /// {
 ///   "id": "http",
@@ -50,10 +60,7 @@ impl ExtensionManifest {
     }
 
     pub const fn check_schema_version(&self, min: u16, max: u16) -> bool {
-        if self.schema_version < min || self.schema_version > max {
-            return false;
-        }
-        true
+        !(self.schema_version < min || self.schema_version > max)
     }
 
     pub fn match_filter(&self, filter: &str) -> bool {

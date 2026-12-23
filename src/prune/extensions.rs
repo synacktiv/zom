@@ -54,11 +54,11 @@ pub async fn prune_extensions(
 
             match tokio::fs::remove_dir_all(version.path()).await {
                 Ok(()) => {
-                    log::debug!("({extension_str}) removed version {version_str}",);
+                    log::debug!("({extension_str}) removed version {version_str}");
                     success_count += 1;
                 }
                 Err(e) => {
-                    log::error!("({extension_str}) could not remove version {version_str}: {e}",);
+                    log::error!("({extension_str}) could not remove version {version_str}: {e}");
                     error_count += 1;
                 }
             }

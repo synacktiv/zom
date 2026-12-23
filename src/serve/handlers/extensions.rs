@@ -125,7 +125,7 @@ pub async fn download_extension(
     Path(extension_id): Path<String>,
     State(state): State<Arc<AppState>>,
 ) -> ZomApiResult<impl IntoResponse> {
-    log::trace!("got download extension query for {extension_id} {query:?}",);
+    log::trace!("got download extension query for {extension_id} {query:?}");
 
     let extension_path = match state.dir.extensions_dir().safe_join(&extension_id) {
         Ok(path) => path,
