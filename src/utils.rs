@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::{io, path};
 
 use futures_util::StreamExt;
@@ -47,6 +47,46 @@ pub async fn download_to_file<P: AsRef<path::Path>>(
     }
 
     Ok(())
+}
+
+/// Removes staging leftovers left behind by a previous sync that was interrupted
+pub async fn cleanup_staging_leftovers<P: AsRef<Path>>(staging_root: P) {
+    let mut groups = match fs::read_dir(staging_root).await {
+        Ok(groups) => groups,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return,
+        Err(e) => {
+            log::warn!("could not scan staging root: {e}");
+            return;
+        }
+    };
+
+    while let Ok(Some(group)) = groups.next_entry().await {
+        // only directories can hold staging leftovers; skip stray files
+        if !matches!(group.file_type().await, Ok(ft) if ft.is_dir()) {
+            continue;
+        }
+
+        let Ok(mut entries) = fs::read_dir(group.path()).await else {
+            continue;
+        };
+        while let Ok(Some(entry)) = entries.next_entry().await {
+            if !entry.file_name().to_string_lossy().contains(".tmp") {
+                continue;
+            }
+
+            let path = entry.path();
+            let removed = if matches!(entry.file_type().await, Ok(ft) if ft.is_dir()) {
+                fs::remove_dir_all(&path).await
+            } else {
+                fs::remove_file(&path).await
+            };
+            match removed {
+                Ok(()) => log::debug!("removed staging leftover {}", path.display()),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                Err(e) => log::warn!("could not remove staging leftover {}: {e}", path.display()),
+            }
+        }
+    }
 }
 
 pub trait SafeJoin {

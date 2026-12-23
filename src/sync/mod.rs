@@ -45,6 +45,7 @@ pub async fn zom_sync(opts: SyncOpts) -> Result<()> {
         SyncReleaseOptions {
             release_dir: dir.releases_dir().to_path_buf(),
             upstream_url: opts.upstream_cloud_url,
+            max_parallel_releases_downloads: opts.max_parallel_releases_downloads,
         },
     )
     .await?;
@@ -57,6 +58,7 @@ pub async fn zom_sync(opts: SyncOpts) -> Result<()> {
 
     sync_extensions(SyncExtensionsOptions {
         extension_dir: dir.extensions_dir().to_path_buf(),
+        max_parallel_extensions_downloads: opts.max_parallel_extensions_downloads,
         max_schema_version: opts.max_schema_version,
         max_wasm_api_version: opts.max_wasm_api_version,
         min_schema_version: opts.min_schema_version,
